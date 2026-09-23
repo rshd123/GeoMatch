@@ -1,5 +1,5 @@
 -- GeoMatch Initial Schema Migration
--- Run: psql -U postgres -d geomatch -f src/migrations/001_create_tables.sql
+-- Run: psql -U postgres -d geomatch -f migrations/001_create_tables.sql
 
 -- Enable PostGIS extension (required for geography/geometry types)
 CREATE EXTENSION IF NOT EXISTS postgis;
@@ -25,9 +25,9 @@ CREATE TABLE users (
 CREATE TABLE driver_profiles (
     user_id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
     license_number VARCHAR(100),
-    vehicle_type VARCHAR(50), -- car, bike, scooter, van
-    vehicle_plate VARCHAR(20),
-    vehicle_color VARCHAR(30),
+    vehicle_type VARCHAR(50),          -- car, bike, scooter, van
+    vehicle_plate VARCHAR(20),         -- license plate
+    vehicle_color VARCHAR(30),         -- vehicle color
     current_location GEOGRAPHY(POINT, 4326),
     is_available BOOLEAN DEFAULT false,
     rating DECIMAL(3,2) DEFAULT 5.00,
@@ -86,7 +86,7 @@ CREATE TABLE driver_locations (
     id BIGSERIAL PRIMARY KEY,
     driver_id UUID REFERENCES users(id) ON DELETE CASCADE,
     location GEOGRAPHY(POINT, 4326) NOT NULL,
-    heading DECIMAL(5,2), -- degrees 0-360
+    heading DECIMAL(5,2),               -- degrees 0-360
     speed_kmh DECIMAL(6,2),
     recorded_at TIMESTAMPTZ DEFAULT NOW()
 );
