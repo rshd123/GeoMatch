@@ -3,6 +3,36 @@ const { query } = require('../config/database');
 
 const router = express.Router();
 
+// GET /drivers - list all drivers with live locations (no auth, dev)
+router.get('/', async (req, res) => {
+  try {
+    const result = await query(
+      `SELECT
+         dp.user_id,
+         u.full_name,
+         u.email,
+         u.phone,
+         dp.vehicle_type,
+         dp.vehicle_plate,
+         dp.vehicle_color,
+         dp.is_available,
+         dp.rating,
+         dp.total_trips,
+         ST_Y(dp.current_location::geometry) AS lat,
+         ST_X(dp.current_location::geometry) AS lng
+       FROM driver_profiles dp
+       JOIN users u ON u.id = dp.user_id
+       WHERE dp.current_location IS NOT NULL
+       ORDER BY u.full_name`
+    );
+
+    res.json({ drivers: result.rows });
+  } catch (err) {
+    console.error('GET /drivers error:', err);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
 // Helper: get driver id from authenticated user (placeholder)
 // In real app, use JWT middleware to set req.user
 const getDriverId = (req) => req.user?.id || req.headers['x-driver-id'];
