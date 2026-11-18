@@ -1,10 +1,11 @@
 const express = require('express');
 const { query } = require('../config/database');
+const { requireManager, requireRole } = require('../middleware/auth');
 
 const router = express.Router();
 
-// GET /drivers - list all drivers with live locations (no auth, dev)
-router.get('/', async (req, res) => {
+// GET /drivers - list all drivers with live locations (managers only)
+router.get('/', requireManager, async (req, res) => {
   try {
     const result = await query(
       `SELECT
@@ -33,12 +34,13 @@ router.get('/', async (req, res) => {
   }
 });
 
-// Helper: get driver id from authenticated user (placeholder)
-// In real app, use JWT middleware to set req.user
-const getDriverId = (req) => req.user?.id || req.headers['x-driver-id'];
+// Driver endpoints act on the logged-in driver's own profile only.
+// (The old x-driver-id header fallback is removed: it let anyone act as any driver.)
+const requireDriver = requireRole('driver');
+const getDriverId = (req) => req.user?.id;
 
 // POST /drivers/profile - create or update driver profile
-router.post('/profile', async (req, res) => {
+router.post('/profile', requireDriver, async (req, res) => {
   try {
     const driverId = getDriverId(req);
     if (!driverId) return res.status(401).json({ error: 'Unauthorized' });
@@ -66,7 +68,7 @@ router.post('/profile', async (req, res) => {
 });
 
 // GET /drivers/profile - get authenticated driver's profile
-router.get('/profile', async (req, res) => {
+router.get('/profile', requireDriver, async (req, res) => {
   try {
     const driverId = getDriverId(req);
     if (!driverId) return res.status(401).json({ error: 'Unauthorized' });
@@ -91,7 +93,7 @@ router.get('/profile', async (req, res) => {
 });
 
 // PUT /drivers/availability - toggle availability
-router.put('/availability', async (req, res) => {
+router.put('/availability', requireDriver, async (req, res) => {
   try {
     const driverId = getDriverId(req);
     if (!driverId) return res.status(401).json({ error: 'Unauthorized' });
@@ -118,7 +120,7 @@ router.put('/availability', async (req, res) => {
 });
 
 // PUT /drivers/location - update current GPS location (PostGIS point)
-router.put('/location', async (req, res) => {
+router.put('/location', requireDriver, async (req, res) => {
   try {
     const driverId = getDriverId(req);
     if (!driverId) return res.status(401).json({ error: 'Unauthorized' });
@@ -160,12 +162,8 @@ router.put('/location', async (req, res) => {
 });
 
 // GET /drivers/nearby - find nearby available drivers within radius (admin)
-router.get('/nearby', async (req, res) => {
+router.get('/nearby', requireManager, async (req, res) => {
   try {
-    // Optional simple admin check
-    const isAdmin = req.user?.role === 'admin' || req.headers['x-admin'] === 'true';
-    if (!isAdmin) return res.status(403).json({ error: 'Admin only' });
-
     const lat = parseFloat(req.query.lat);
     const lng = parseFloat(req.query.lng);
     const radius = parseInt(req.query.radius) || 3000; // meters
