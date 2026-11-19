@@ -1,5 +1,8 @@
 const { Pool } = require('pg');
-require('dotenv').config();
+require('dotenv').config({ quiet: true });
+
+// Set LOG_QUERIES=false to silence per-query logs (e.g. for tests and scripts)
+const LOG_QUERIES = process.env.LOG_QUERIES !== 'false';
 
 const pool = new Pool({
   host: process.env.DB_HOST,
@@ -13,7 +16,7 @@ const pool = new Pool({
 });
 
 pool.on('connect', () => {
-  console.log('Connected to PostgreSQL');
+  if (LOG_QUERIES) console.log('Connected to PostgreSQL');
 });
 
 pool.on('error', (err) => {
@@ -25,7 +28,7 @@ const query = async (text, params) => {
   const start = Date.now();
   const res = await pool.query(text, params);
   const duration = Date.now() - start;
-  console.log('Executed query', { text: text.substring(0, 100), duration, rows: res.rowCount });
+  if (LOG_QUERIES) console.log('Executed query', { text: text.substring(0, 100), duration, rows: res.rowCount });
   return res;
 };
 
@@ -38,7 +41,7 @@ const getClient = async () => {
     const start = Date.now();
     const res = await originalQuery(...args);
     const duration = Date.now() - start;
-    console.log('Client query', { text: args[0].substring(0, 100), duration, rows: res.rowCount });
+    if (LOG_QUERIES) console.log('Client query', { text: String(args[0]?.text ?? args[0]).substring(0, 100), duration, rows: res.rowCount });
     return res;
   };
 

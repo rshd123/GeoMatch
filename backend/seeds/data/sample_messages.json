@@ -1,0 +1,469 @@
+{
+  "_about": "SAMPLE DATA, written by the GeoMatch team for testing and the demo. All messages are in English. These are NOT real messages from real people. Street names are real Chennai places; people, numbers and situations are made up. 'expected' is the answer a correct parser should give, used to measure parsing and duplicate-detection accuracy.",
+  "_fields": "language: en. need: rescue | food | water | medical | shelter | other. urgency: 1 (low) - 5 (life-threatening). duplicate_group: messages with the same group describe the same situation. is_request=false means not a help request. accept: other answers that also count as correct (people_range = inclusive range for estimates).",
+  "messages": [
+    {
+      "id": 1,
+      "language": "en",
+      "message": "We are stuck at Vijaya Nagar 3rd Street, Velachery. 5 of us, including a pregnant lady. Water is up to our waist, please help",
+      "expected": {
+        "is_request": true,
+        "area": "Velachery",
+        "address": "Vijaya Nagar 3rd Street",
+        "people": 5,
+        "need": "rescue",
+        "special_needs": [
+          "pregnant"
+        ],
+        "urgency": 5
+      },
+      "duplicate_group": "D1"
+    },
+    {
+      "id": 2,
+      "language": "en",
+      "message": "My sister's family is stuck at Vijaya Nagar 3rd St, Velachery. 5 people including a pregnant woman. Ground floor flooded. Please send a boat",
+      "expected": {
+        "is_request": true,
+        "area": "Velachery",
+        "address": "Vijaya Nagar 3rd Street",
+        "people": 5,
+        "need": "rescue",
+        "special_needs": [
+          "pregnant"
+        ],
+        "urgency": 5
+      },
+      "duplicate_group": "D1"
+    },
+    {
+      "id": 3,
+      "language": "en",
+      "message": "10 families stuck in Lakshmi Nagar, Mudichur. There are children with us. No food or drinking water.",
+      "expected": {
+        "is_request": true,
+        "area": "Mudichur",
+        "address": "Lakshmi Nagar",
+        "people": 40,
+        "need": "food",
+        "special_needs": [
+          "children"
+        ],
+        "urgency": 4
+      },
+      "duplicate_group": null,
+      "note": "'10 families' - a parser should estimate people (about 4 per family) and say it is an estimate. Needs food AND water.",
+      "accept": {
+        "need": [
+          "food",
+          "water"
+        ],
+        "people_range": [
+          30,
+          50
+        ]
+      }
+    },
+    {
+      "id": 4,
+      "language": "en",
+      "message": "An 80 year old grandfather is alone in Kamakoti Nagar, Pallikaranai. He is bedridden. No power and his phone battery is low. Someone please check on him",
+      "expected": {
+        "is_request": true,
+        "area": "Pallikaranai",
+        "address": "Kamakoti Nagar",
+        "people": 1,
+        "need": "rescue",
+        "special_needs": [
+          "elderly",
+          "disabled"
+        ],
+        "urgency": 5
+      },
+      "duplicate_group": "D2",
+      "accept": {
+        "need": [
+          "rescue",
+          "medical"
+        ]
+      }
+    },
+    {
+      "id": 5,
+      "language": "en",
+      "message": "Need insulin urgently. Diabetic patient, 62 yrs, Madipakkam Ram Nagar. Roads flooded, cannot go out. Call 90000 99999",
+      "expected": {
+        "is_request": true,
+        "area": "Madipakkam",
+        "address": "Ram Nagar",
+        "people": 1,
+        "need": "medical",
+        "special_needs": [
+          "medical_condition",
+          "elderly"
+        ],
+        "urgency": 4
+      },
+      "duplicate_group": null,
+      "note": "Contains a (fake) phone number: it must be stored in contact_phone and NOT sent to the AI."
+    },
+    {
+      "id": 6,
+      "language": "en",
+      "message": "Kamakoti Nagar, Pallikaranai - bedridden elderly man alone in house no 14, neighbours have left. Please rescue",
+      "expected": {
+        "is_request": true,
+        "area": "Pallikaranai",
+        "address": "Kamakoti Nagar, house no 14",
+        "people": 1,
+        "need": "rescue",
+        "special_needs": [
+          "elderly",
+          "disabled"
+        ],
+        "urgency": 5
+      },
+      "duplicate_group": "D2"
+    },
+    {
+      "id": 7,
+      "language": "en",
+      "message": "Tambaram West, about 20 people sheltering on the first floor of a school. No food since morning",
+      "expected": {
+        "is_request": true,
+        "area": "Tambaram",
+        "address": "Tambaram West, school",
+        "people": 20,
+        "need": "food",
+        "special_needs": [],
+        "urgency": 3
+      },
+      "duplicate_group": null
+    },
+    {
+      "id": 8,
+      "language": "en",
+      "message": "Chest-deep water in Chitra Nagar, Kotturpuram. We are 3 people, one is disabled. Need a boat immediately.",
+      "expected": {
+        "is_request": true,
+        "area": "Kotturpuram",
+        "address": "Chitra Nagar",
+        "people": 3,
+        "need": "rescue",
+        "special_needs": [
+          "disabled"
+        ],
+        "urgency": 5
+      },
+      "duplicate_group": "D4"
+    },
+    {
+      "id": 9,
+      "language": "en",
+      "message": "Saidapet Jones Road near the bridge, 2 old people stuck, water entering the house. Please help",
+      "expected": {
+        "is_request": true,
+        "area": "Saidapet",
+        "address": "Jones Road, near bridge",
+        "people": 2,
+        "need": "rescue",
+        "special_needs": [
+          "elderly"
+        ],
+        "urgency": 4
+      },
+      "duplicate_group": null
+    },
+    {
+      "id": 10,
+      "language": "en",
+      "message": "Stay safe Chennai! Avoid Velachery main road, fully flooded.",
+      "expected": {
+        "is_request": false
+      },
+      "duplicate_group": null,
+      "note": "General warning, not a help request. Should not create a request."
+    },
+    {
+      "id": 11,
+      "language": "en",
+      "message": "6 of us at Kandhanchavadi, Perungudi, with a 4 month old baby. Need milk powder and food",
+      "expected": {
+        "is_request": true,
+        "area": "Perungudi",
+        "address": "Kandhanchavadi",
+        "people": 6,
+        "need": "food",
+        "special_needs": [
+          "infant"
+        ],
+        "urgency": 4
+      },
+      "duplicate_group": null
+    },
+    {
+      "id": 12,
+      "language": "en",
+      "message": "Medavakkam Jalladianpet - 8 people need drinking water, no water for 2 days",
+      "expected": {
+        "is_request": true,
+        "area": "Medavakkam",
+        "address": "Jalladianpet",
+        "people": 8,
+        "need": "water",
+        "special_needs": [],
+        "urgency": 3
+      },
+      "duplicate_group": null
+    },
+    {
+      "id": 13,
+      "language": "en",
+      "message": "More than 50 people in Kalyanapuram, Vyasarpadi have had no food. Nobody has come to help.",
+      "expected": {
+        "is_request": true,
+        "area": "Vyasarpadi",
+        "address": "Kalyanapuram",
+        "people": 50,
+        "need": "food",
+        "special_needs": [],
+        "urgency": 4
+      },
+      "duplicate_group": "D3",
+      "note": "North Chennai: sample data has no volunteers nearby, so this should show as a coverage gap."
+    },
+    {
+      "id": 14,
+      "language": "en",
+      "message": "Vyasarpadi Kalyanapuram - over 50 people without food for 2 days, no one has reached us",
+      "expected": {
+        "is_request": true,
+        "area": "Vyasarpadi",
+        "address": "Kalyanapuram",
+        "people": 50,
+        "need": "food",
+        "special_needs": [],
+        "urgency": 4
+      },
+      "duplicate_group": "D3"
+    },
+    {
+      "id": 15,
+      "language": "en",
+      "message": "Ennore fishing hamlet near the creek - oil in the flood water, people having breathing problems and skin rashes. Need doctors",
+      "expected": {
+        "is_request": true,
+        "area": "Ennore",
+        "address": "fishing hamlet near the creek",
+        "people": null,
+        "need": "medical",
+        "special_needs": [],
+        "urgency": 4
+      },
+      "duplicate_group": null,
+      "note": "Number of people not given: people should be null, not guessed."
+    },
+    {
+      "id": 16,
+      "language": "en",
+      "message": "Ashok Nagar 11th Avenue, ground floor fully flooded. We are 4 people, safe on the first floor, but we need food",
+      "expected": {
+        "is_request": true,
+        "area": "Ashok Nagar",
+        "address": "11th Avenue",
+        "people": 4,
+        "need": "food",
+        "special_needs": [],
+        "urgency": 2
+      },
+      "duplicate_group": null
+    },
+    {
+      "id": 17,
+      "language": "en",
+      "message": "Stuck near the big temple, water rising fast, 3 of us, please!!",
+      "expected": {
+        "is_request": true,
+        "area": null,
+        "address": "near the big temple",
+        "people": 3,
+        "need": "rescue",
+        "special_needs": [],
+        "urgency": 5
+      },
+      "duplicate_group": null,
+      "note": "No usable location. Must be saved with location_precision = unknown and flagged for a call-back, not placed on a random spot."
+    },
+    {
+      "id": 18,
+      "language": "en",
+      "message": "Pregnant woman in labour near Tambaram - Mudichur Road. The ambulance cannot reach us.",
+      "expected": {
+        "is_request": true,
+        "area": "Mudichur",
+        "address": "near Tambaram - Mudichur Road",
+        "people": 1,
+        "need": "medical",
+        "special_needs": [
+          "pregnant"
+        ],
+        "urgency": 5
+      },
+      "duplicate_group": null,
+      "note": "Road between two areas: Tambaram or Mudichur are both acceptable.",
+      "accept": {
+        "area": [
+          "Mudichur",
+          "Tambaram"
+        ]
+      }
+    },
+    {
+      "id": 19,
+      "language": "en",
+      "message": "Keelkattalai Shanthi Nagar, 12 people including 3 kids, house flooded, we are on the terrace",
+      "expected": {
+        "is_request": true,
+        "area": "Keelkattalai",
+        "address": "Shanthi Nagar",
+        "people": 12,
+        "need": "rescue",
+        "special_needs": [
+          "children"
+        ],
+        "urgency": 4
+      },
+      "duplicate_group": null
+    },
+    {
+      "id": 20,
+      "language": "en",
+      "message": "A dog and 2 cats are trapped in a house in Gandhi Nagar, Adyar. The owners have left.",
+      "expected": {
+        "is_request": true,
+        "area": "Adyar",
+        "address": "Gandhi Nagar",
+        "people": null,
+        "need": "other",
+        "special_needs": [],
+        "urgency": 2
+      },
+      "duplicate_group": null,
+      "note": "Animal rescue: no people involved.",
+      "accept": {
+        "need": [
+          "other",
+          "rescue"
+        ]
+      }
+    },
+    {
+      "id": 21,
+      "language": "en",
+      "message": "Chitra Nagar, Kotturpuram - chest-deep water. Family of 3, one is a wheelchair user. Need a boat ASAP",
+      "expected": {
+        "is_request": true,
+        "area": "Kotturpuram",
+        "address": "Chitra Nagar",
+        "people": 3,
+        "need": "rescue",
+        "special_needs": [
+          "disabled"
+        ],
+        "urgency": 5
+      },
+      "duplicate_group": "D4",
+      "note": "Same situation as message 8, worded differently: tests duplicate detection on rephrased messages."
+    },
+    {
+      "id": 22,
+      "language": "en",
+      "message": "Velachery - Taramani Link Road, 2 people, car stuck, water up to the windows",
+      "expected": {
+        "is_request": true,
+        "area": "Velachery",
+        "address": "Taramani Link Road",
+        "people": 2,
+        "need": "rescue",
+        "special_needs": [],
+        "urgency": 4
+      },
+      "duplicate_group": null,
+      "note": "Same area as D1 but a different situation: must NOT be merged with messages 1 and 2."
+    },
+    {
+      "id": 23,
+      "language": "en",
+      "message": "10 people in Ramapuram need medicines and food. There are elderly people here.",
+      "expected": {
+        "is_request": true,
+        "area": "Ramapuram",
+        "address": null,
+        "people": 10,
+        "need": "food",
+        "special_needs": [
+          "elderly"
+        ],
+        "urgency": 3
+      },
+      "duplicate_group": null,
+      "note": "Needs medicine AND food: medical is also acceptable as the main need.",
+      "accept": {
+        "need": [
+          "food",
+          "medical"
+        ]
+      }
+    },
+    {
+      "id": 24,
+      "language": "en",
+      "message": "Thoraipakkam OMR near PTC bus stop - 15 people stuck in an office, no power, need water and food",
+      "expected": {
+        "is_request": true,
+        "area": "Thoraipakkam",
+        "address": "OMR, near PTC bus stop",
+        "people": 15,
+        "need": "water",
+        "special_needs": [],
+        "urgency": 2
+      },
+      "duplicate_group": null,
+      "note": "Water and food: food is also acceptable as the main need.",
+      "accept": {
+        "need": [
+          "water",
+          "food"
+        ]
+      }
+    },
+    {
+      "id": 25,
+      "language": "en",
+      "message": "No power for 3 days in Selaiyur and no drinking water. Family of 5. Need drinking water",
+      "expected": {
+        "is_request": true,
+        "area": "Selaiyur",
+        "address": null,
+        "people": 5,
+        "need": "water",
+        "special_needs": [],
+        "urgency": 3
+      },
+      "duplicate_group": null
+    },
+    {
+      "id": 26,
+      "language": "en",
+      "message": "Update: the Velachery Vijaya Nagar family (5 people) has been rescued by neighbours. Thanks everyone!",
+      "expected": {
+        "is_request": false,
+        "is_update": true,
+        "update_for_group": "D1",
+        "area": "Velachery"
+      },
+      "duplicate_group": null,
+      "note": "Status update, not a new request: should help close the D1 request, not create a new one."
+    }
+  ]
+}

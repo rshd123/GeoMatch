@@ -1,26 +1,11 @@
 import { useEffect, useState } from 'react'
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet'
 import L from 'leaflet'
+import { api } from '../relief/api'
 
-type Driver = {
-  user_id: string
-  full_name: string
-  email: string
-  phone: string | null
-  vehicle_type: string | null
-  vehicle_plate: string | null
-  vehicle_color: string | null
-  is_available: boolean
-  rating: string
-  total_trips: number
-  lat: number
-  lng: number
-}
+const CENTER = [13.0418, 80.2341] // Chennai
 
-const API = '/api/drivers'
-const CENTER: [number, number] = [12.9716, 77.5946] // Bangalore
-
-const markerIcon = (available: boolean) =>
+const markerIcon = (available) =>
   L.divIcon({
     className: 'driver-marker',
     html: `<div class="pin ${available ? 'available' : 'busy'}"></div>`,
@@ -29,26 +14,24 @@ const markerIcon = (available: boolean) =>
     popupAnchor: [0, -34],
   })
 
-function FitBounds({ drivers }: { drivers: Driver[] }) {
+function FitBounds({ drivers }) {
   const map = useMap()
   useEffect(() => {
     if (drivers.length === 0) return
-    const bounds = L.latLngBounds(drivers.map((d) => [d.lat, d.lng] as [number, number]))
+    const bounds = L.latLngBounds(drivers.map((d) => [d.lat, d.lng]))
     map.fitBounds(bounds, { padding: [60, 60], maxZoom: 14 })
   }, [drivers, map])
   return null
 }
 
-export default function App() {
-  const [drivers, setDrivers] = useState<Driver[]>([])
-  const [error, setError] = useState<string | null>(null)
-  const [lastFetch, setLastFetch] = useState<Date | null>(null)
+export default function DriversView({ nav }) {
+  const [drivers, setDrivers] = useState([])
+  const [error, setError] = useState(null)
+  const [lastFetch, setLastFetch] = useState(null)
 
   const load = async () => {
     try {
-      const res = await fetch(API)
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      const data = await res.json()
+      const data = await api.drivers() // sends the admin login token
       setDrivers(data.drivers ?? [])
       setError(null)
       setLastFetch(new Date())
@@ -72,6 +55,7 @@ export default function App() {
           <span className="logo-dot" />
           <h1>GeoMatch</h1>
           <span className="subtitle">Live Driver Map</span>
+          {nav}
         </div>
         <div className="stats">
           <div className="stat">

@@ -1,44 +1,21 @@
 # Dependencies
 node_modules/
 
-# Environment files
+# Secrets: never commit (API keys, JWT secret, DB password). Copy backend/.env.example instead.
 .env
 .env.local
 .env.*.local
 
-# Logs
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-
 # Build output
 dist/
+dist-ssr/
 build/
 
-# IDE/Editor
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
-
-# OS
-.DS_Store
-Thumbs.db
-
-# Test coverage
-coverage/
-.nyc_output/
-
-# Misc
-*.tgz
-.cache/
-
+# Generated reports (re-created by `npm run eval`)
+backend/eval/
 
 # Logs
-logs
+logs/
 *.log
 npm-debug.log*
 yarn-debug.log*
@@ -46,18 +23,29 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-node_modules
-dist
-dist-ssr
-*.local
+# Test coverage
+coverage/
+.nyc_output/
 
-# Editor directories and files
+# Editors / tools
 .vscode/*
 !.vscode/extensions.json
-.idea
-.DS_Store
+.idea/
+.claude/
+graphify-out/
+*.swp
+*.swo
+*~
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
-*.sw?
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Misc
+*.tgz
+.cache/
+*.local
